@@ -11,7 +11,7 @@ A web application for storing and tracking race results over time. Supports diff
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 22.x (LTS). Newer lines (24+) get no prebuilt `better-sqlite3` binary for the locked version (11.10.0), so `npm install` in `server/` falls back to a source build that needs VS Build Tools and Python.
 
 ### Install & Run
 
