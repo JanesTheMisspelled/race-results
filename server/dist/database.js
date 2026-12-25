@@ -117,6 +117,20 @@ if (seedRaceTypes.count === 0) {
     insertType.run("Running", JSON.stringify([]), "time");
     insertType.run("Triathlon", JSON.stringify(["swim", "cycle", "run"]), "time");
     insertType.run("Duathlon", JSON.stringify(["run_1", "cycle", "run_2"]), "time");
+    // Hyrox variants share the same course: 8x1km runs interleaved with 8 workout stations; rox_zone = transition zone.
+    const hyroxFields = JSON.stringify([
+        "run_1", "ski_erg", "run_2", "sled_push", "run_3", "sled_pull", "run_4",
+        "burpee_broad_jumps", "run_5", "row", "run_6", "farmers_carry", "run_7",
+        "sandbag_lunges", "run_8", "wall_balls", "rox_zone",
+    ]);
+    insertType.run("Hyrox", hyroxFields, "time");
+    insertType.run("Hyrox Simulation", hyroxFields, "time");
+    insertType.run("Hyrox Double", hyroxFields, "time");
+    insertType.run("Hyrox Double Simulation", hyroxFields, "time");
+    insertType.run("Hyrox Mixed Double", hyroxFields, "time");
+    insertType.run("Hyrox Mixed Double Simulation", hyroxFields, "time");
+    insertType.run("Hyrox Pro", hyroxFields, "time");
+    insertType.run("Hyrox Pro Simulation", hyroxFields, "time");
     insertType.run("Swimming", JSON.stringify([]), "time");
     insertType.run("Cycling", JSON.stringify([]), "time");
     insertType.run("Timed Run", JSON.stringify([]), "distance");

@@ -186,6 +186,14 @@ The database is seeded with default race types on first run:
 | Running | — | Time |
 | Triathlon | swim, bike, run | Time |
 | Duathlon | run_1, bike, run_2 | Time |
+| Hyrox | run_1, ski_erg, run_2, sled_push, run_3, sled_pull, run_4, burpee_broad_jumps, run_5, row, run_6, farmers_carry, run_7, sandbag_lunges, run_8, wall_balls, rox_zone | Time |
+| Hyrox Simulation | same as Hyrox | Time |
+| Hyrox Double | same as Hyrox | Time |
+| Hyrox Double Simulation | same as Hyrox | Time |
+| Hyrox Mixed Double | same as Hyrox | Time |
+| Hyrox Mixed Double Simulation | same as Hyrox | Time |
+| Hyrox Pro | same as Hyrox | Time |
+| Hyrox Pro Simulation | same as Hyrox | Time |
 | Swimming | — | Time |
 | Cycling | — | Time |
 | Timed Run | — | Distance |
