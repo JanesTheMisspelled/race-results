@@ -194,6 +194,10 @@ The database is seeded with default race types on first run:
 | Hyrox Mixed Double Simulation | same as Hyrox | Time |
 | Hyrox Pro | same as Hyrox | Time |
 | Hyrox Pro Simulation | same as Hyrox | Time |
+| Hyrox Pro Double | same as Hyrox | Time |
+| Hyrox Pro Double Simulation | same as Hyrox | Time |
+| Hyrox Pro Mixed Double | same as Hyrox | Time |
+| Hyrox Pro Mixed Double Simulation | same as Hyrox | Time |
 | Swimming | — | Time |
 | Cycling | — | Time |
 | Timed Run | — | Distance |

@@ -139,6 +139,10 @@ if (seedRaceTypes.count === 0) {
   insertType.run("Hyrox Mixed Double Simulation", hyroxFields, "time");
   insertType.run("Hyrox Pro", hyroxFields, "time");
   insertType.run("Hyrox Pro Simulation", hyroxFields, "time");
+  insertType.run("Hyrox Pro Double", hyroxFields, "time");
+  insertType.run("Hyrox Pro Double Simulation", hyroxFields, "time");
+  insertType.run("Hyrox Pro Mixed Double", hyroxFields, "time");
+  insertType.run("Hyrox Pro Mixed Double Simulation", hyroxFields, "time");
   insertType.run("Swimming", JSON.stringify([]), "time");
   insertType.run("Cycling", JSON.stringify([]), "time");
   insertType.run("Timed Run", JSON.stringify([]), "distance");
