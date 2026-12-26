@@ -48,6 +48,7 @@ export default function ResultForm() {
   const [totalTime, setTotalTime] = useState("");
   const [distance, setDistance] = useState("");
   const [laps, setLaps] = useState("");
+  const [points, setPoints] = useState("");
   const [disciplineData, setDisciplineData] = useState<Record<string, string>>({});
   const [additionalInfo, setAdditionalInfo] = useState<Record<string, string>>({});
   const [notes, setNotes] = useState("");
@@ -72,6 +73,7 @@ export default function ResultForm() {
         setTotalTime(result.total_time ? formatTime(result.total_time) : "");
         setDistance(result.distance ? String(result.distance) : "");
         setLaps(result.laps ? String(result.laps) : "");
+        setPoints(result.points ? String(result.points) : "");
         setDisciplineData(
           Object.fromEntries(Object.entries(result.discipline_data).map(([k, v]) => [k, formatTime(v)]))
         );
@@ -94,6 +96,7 @@ export default function ResultForm() {
   const resultKind = selectedType?.result_type ?? "time";
   const isDistanceType = resultKind === "distance";
   const isLapsType = resultKind === "laps";
+  const isPointsType = resultKind === "points";
   const isTimeType = resultKind === "time";
 
   const handleSave = async () => {
@@ -113,6 +116,10 @@ export default function ResultForm() {
       setError("Laps are required for laps-based races");
       return;
     }
+    if (isPointsType && !points) {
+      setError("Points are required for points-based races");
+      return;
+    }
 
     const parsedDiscipline: Record<string, number> = {};
     for (const field of disciplineFields) {
@@ -126,6 +133,7 @@ export default function ResultForm() {
       total_time: isTimeType ? parseTime(totalTime) : 0,
       distance: isDistanceType ? parseFloat(distance) : 0,
       laps: isLapsType ? parseInt(laps, 10) : 0,
+      points: isPointsType ? parseFloat(points) : 0,
       discipline_data: parsedDiscipline,
       additional_info: Object.fromEntries(Object.entries(additionalInfo).filter(([, v]) => v.trim() !== "")),
       notes,
@@ -258,9 +266,9 @@ export default function ResultForm() {
           {selectedRace && (
             <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
               <Chip
-                label={isLapsType ? "Laps-based" : isDistanceType ? "Distance-based" : "Time-based"}
+                label={isPointsType ? "Points-based" : isLapsType ? "Laps-based" : isDistanceType ? "Distance-based" : "Time-based"}
                 size="small"
-                color={isLapsType ? "success" : isDistanceType ? "secondary" : "primary"}
+                color={isPointsType ? "warning" : isLapsType ? "success" : isDistanceType ? "secondary" : "primary"}
                 variant="outlined"
               />
               <Chip label={selectedRace.race_type_name} size="small" />
@@ -279,7 +287,19 @@ export default function ResultForm() {
             slotProps={{ htmlInput: { min: 1900, max: 2100 } }}
           />
 
-          {isLapsType ? (
+          {isPointsType ? (
+            <TextField
+              label="Points"
+              type="number"
+              value={points}
+              onChange={(e) => setPoints(e.target.value)}
+              fullWidth
+              placeholder="74"
+              required
+              slotProps={{ htmlInput: { step: "0.01", min: 0 } }}
+              helperText="How many points did you score?"
+            />
+          ) : isLapsType ? (
             <TextField
               label="Laps Completed"
               type="number"

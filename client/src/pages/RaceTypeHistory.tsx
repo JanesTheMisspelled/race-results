@@ -98,7 +98,8 @@ export default function RaceTypeHistory() {
 
   const isDistanceType = raceType.result_type === "distance";
   const isLapsType = raceType.result_type === "laps";
-  const isHigherBetter = isDistanceType || isLapsType;
+  const isPointsType = raceType.result_type === "points";
+  const isZeroBased = isDistanceType || isLapsType || isPointsType;
 
   const visibleResults = results.filter((r) => !r.organizer_changed);
   const hiddenCount = results.length - visibleResults.length;
@@ -109,7 +110,7 @@ export default function RaceTypeHistory() {
     .filter((r) => !r.is_shadow)
     .map((r) => ({
       year: r.year,
-      value: isLapsType ? r.laps : isDistanceType ? r.distance : r.total_time,
+      value: isPointsType ? r.points : isLapsType ? r.laps : isDistanceType ? r.distance : r.total_time,
       label: formatResult(r),
       race: r.race_name || "",
     }));
@@ -117,7 +118,7 @@ export default function RaceTypeHistory() {
     .filter((r) => r.is_shadow)
     .map((r) => ({
       year: r.year,
-      value: isLapsType ? r.laps : isDistanceType ? r.distance : r.total_time,
+      value: isPointsType ? r.points : isLapsType ? r.laps : isDistanceType ? r.distance : r.total_time,
       label: formatResult(r),
       race: r.race_name || "",
     }));
@@ -125,11 +126,17 @@ export default function RaceTypeHistory() {
 
   const yearTicks = Array.from(new Set(chartData.map((d) => d.year))).sort((a, b) => a - b);
 
-  const baseColor = isLapsType ? "#2e7d32" : isDistanceType ? "#9c27b0" : "#1976d2";
+  const baseColor = isPointsType ? "#00796b" : isLapsType ? "#2e7d32" : isDistanceType ? "#9c27b0" : "#1976d2";
   const shadowColor = "#ed6c02";
 
   const formatChartValue = (val: number) =>
-    isLapsType ? `${val} ${val === 1 ? "lap" : "laps"}` : isDistanceType ? `${val.toFixed(2)} km` : formatTime(val);
+    isPointsType
+      ? `${val} ${val === 1 ? "point" : "points"}`
+      : isLapsType
+        ? `${val} ${val === 1 ? "lap" : "laps"}`
+        : isDistanceType
+          ? `${val.toFixed(2)} km`
+          : formatTime(val);
 
   return (
     <>
@@ -141,9 +148,9 @@ export default function RaceTypeHistory() {
           <Typography variant="h4">{raceType.name}</Typography>
           <Box sx={{ display: "flex", gap: 1, alignItems: "center", mt: 0.5 }}>
             <Chip
-              label={isLapsType ? "Laps-based" : isDistanceType ? "Distance-based" : "Time-based"}
+              label={isPointsType ? "Points-based" : isLapsType ? "Laps-based" : isDistanceType ? "Distance-based" : "Time-based"}
               size="small"
-              color={isLapsType ? "success" : isDistanceType ? "secondary" : "primary"}
+              color={isPointsType ? "warning" : isLapsType ? "success" : isDistanceType ? "secondary" : "primary"}
               variant="outlined"
             />
             <Typography variant="body2" color="text.secondary">
@@ -157,7 +164,7 @@ export default function RaceTypeHistory() {
       {(chartData.length > 0 || hiddenCount > 0) && (
         <Paper sx={{ p: 2, mb: 3 }}>
           <Typography variant="h6" sx={{ mb: 1 }}>
-            Results by Year ({isLapsType ? "Laps" : isDistanceType ? "Distance (km)" : "Total Time"})
+            Results by Year ({isPointsType ? "Points" : isLapsType ? "Laps" : isDistanceType ? "Distance (km)" : "Total Time"})
           </Typography>
           {hiddenCount > 0 && (
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
@@ -179,8 +186,8 @@ export default function RaceTypeHistory() {
                 <YAxis
                   type="number"
                   dataKey="value"
-                  name={isLapsType ? "Laps" : isDistanceType ? "Distance" : "Total Time"}
-                  domain={isHigherBetter ? [0, "dataMax + 1"] : ["dataMin - 60", "dataMax + 60"]}
+                  name={isPointsType ? "Points" : isLapsType ? "Laps" : isDistanceType ? "Distance" : "Total Time"}
+                  domain={isZeroBased ? [0, "dataMax + 1"] : ["dataMin - 60", "dataMax + 60"]}
                   tickFormatter={formatChartValue}
                 />
                 <ZAxis type="number" range={[60, 60]} />
@@ -233,7 +240,7 @@ export default function RaceTypeHistory() {
               <TableRow>
                 <TableCell>Year</TableCell>
                 <TableCell>Race</TableCell>
-                <TableCell>{isLapsType ? "Laps" : isDistanceType ? "Distance (km)" : "Total Time"}</TableCell>
+                <TableCell>{isPointsType ? "Points" : isLapsType ? "Laps" : isDistanceType ? "Distance (km)" : "Total Time"}</TableCell>
                 {raceType.discipline_fields.length > 0 &&
                   raceType.discipline_fields.map((f) => (
                     <TableCell key={f} sx={{ textTransform: "capitalize" }}>{f}</TableCell>

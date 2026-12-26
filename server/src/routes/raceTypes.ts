@@ -109,6 +109,7 @@ function buildShadowResults(targetTypeId: number): any[] {
         total_time: split,
         distance: 0,
         laps: 0,
+        points: 0,
         discipline_data: {},
         additional_info: JSON.parse(p.additional_info),
         notes: p.notes,
@@ -138,7 +139,7 @@ router.post("/", (req: Request, res: Response) => {
   if (!name || !Array.isArray(discipline_fields)) {
     return res.status(400).json({ error: "name and discipline_fields are required" });
   }
-  const rtype = result_type === "distance" || result_type === "laps" ? result_type : "time";
+  const rtype = result_type === "distance" || result_type === "laps" || result_type === "points" ? result_type : "time";
   try {
     const result = db.prepare("INSERT INTO race_types (name, discipline_fields, result_type) VALUES (?, ?, ?)").run(name, JSON.stringify(discipline_fields), rtype);
     const type = db.prepare("SELECT * FROM race_types WHERE id = ?").get(result.lastInsertRowid) as any;
@@ -157,7 +158,7 @@ router.put("/:id", (req: Request, res: Response) => {
   const newName = name ?? existing.name;
   const newFields = discipline_fields !== undefined ? discipline_fields : JSON.parse(existing.discipline_fields);
   const newResultType =
-    result_type === "distance" || result_type === "laps"
+    result_type === "distance" || result_type === "laps" || result_type === "points"
       ? result_type
       : result_type === "time"
         ? "time"
