@@ -36,6 +36,7 @@ import {
   deleteImage,
 } from "../api";
 import type { Race, RaceType, RaceImage } from "../types";
+import RaceTypeChip from "../components/RaceTypeChip";
 
 export default function ResultForm() {
   const { id } = useParams<{ id: string }>();
@@ -262,7 +263,15 @@ export default function ResultForm() {
             <Select value={selectedRaceId} label="Race" onChange={(e) => setSelectedRaceId(Number(e.target.value))}>
               {races.map((r) => (
                 <MenuItem key={r.id} value={r.id}>
-                  {r.name} ({r.race_type_name})
+                  <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+                    <Typography component="span" noWrap sx={{ minWidth: 0 }}>{r.name}</Typography>
+                    <RaceTypeChip
+                      name={r.race_type_name}
+                      backgroundColor={r.race_type_background_color}
+                      foregroundColor={r.race_type_foreground_color}
+                      sx={{ flexShrink: 0 }}
+                    />
+                  </Box>
                 </MenuItem>
               ))}
             </Select>
@@ -276,7 +285,11 @@ export default function ResultForm() {
                 color={isPointsType ? "warning" : isLapsType ? "success" : isDistanceType ? "secondary" : "primary"}
                 variant="outlined"
               />
-              <Chip label={selectedRace.race_type_name} size="small" />
+              <RaceTypeChip
+                name={selectedRace.race_type_name}
+                backgroundColor={selectedRace.race_type_background_color}
+                foregroundColor={selectedRace.race_type_foreground_color}
+              />
               {selectedRace.location && (
                 <Typography variant="body2" color="text.secondary">{selectedRace.location}</Typography>
               )}

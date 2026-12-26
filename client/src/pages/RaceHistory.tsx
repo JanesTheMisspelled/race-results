@@ -24,6 +24,7 @@ import { Add, Edit, Delete, ArrowBack, ChevronLeft, ChevronRight, ReportProblem 
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { getRace, getRaceResults, deleteResult, formatTime, formatResult, splitLabel, formatSplit, getResultImages, imageUrl } from "../api";
 import type { Race, RaceResult, RaceImage } from "../types";
+import RaceTypeChip from "../components/RaceTypeChip";
 
 export default function RaceHistory() {
   const { id } = useParams<{ id: string }>();
@@ -120,7 +121,12 @@ export default function RaceHistory() {
         <Box sx={{ flexGrow: 1 }}>
           <Typography variant="h4">{race.name}</Typography>
           <Box sx={{ display: "flex", gap: 1, alignItems: "center", mt: 0.5 }}>
-            <Chip label={race.race_type_name} />
+            <RaceTypeChip
+              name={race.race_type_name}
+              backgroundColor={race.race_type_background_color}
+              foregroundColor={race.race_type_foreground_color}
+              size="medium"
+            />
             <Chip
               label={isPointsType ? "Points-based" : isLapsType ? "Laps-based" : isDistanceType ? "Distance-based" : "Time-based"}
               size="small"

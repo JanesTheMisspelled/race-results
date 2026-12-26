@@ -24,11 +24,68 @@ import {
   FormControl,
   InputLabel,
   Select,
+  InputAdornment,
 } from "@mui/material";
-import { Add, Edit, Delete, TrendingUp, Link as LinkIcon } from "@mui/icons-material";
+import { Add, Edit, Delete, TrendingUp, Link as LinkIcon, FormatColorReset } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
-import { getRaceTypes, createRaceType, updateRaceType, deleteRaceType, getRaceTypeShadows, createRaceTypeShadow, deleteRaceTypeShadow, splitLabel, parseSplitField, SPLIT_UNITS } from "../api";
+import { getRaceTypes, createRaceType, updateRaceType, deleteRaceType, getRaceTypeShadows, createRaceTypeShadow, deleteRaceTypeShadow, splitLabel, parseSplitField, SPLIT_UNITS, contrastText } from "../api";
 import type { RaceType, ResultType, RaceTypeShadow } from "../types";
+import RaceTypeChip from "../components/RaceTypeChip";
+
+// MUI's default chip: 8% black over a white surface with `text.primary` text.
+const DEFAULT_BADGE_BACKGROUND = "#ebebeb";
+const DEFAULT_BADGE_FOREGROUND = "#1f1f1f";
+
+// The swatch is the native color picker, showing the effective color; the field
+// shows the hex value or "Default", and the reset button returns to the default (null).
+function BadgeColorInput({ label, value, fallback, onChange }: {
+  label: string;
+  value: string | null;
+  fallback: string;
+  onChange: (value: string | null) => void;
+}) {
+  return (
+    <TextField
+      label={label}
+      value={value ?? "Default"}
+      slotProps={{
+        htmlInput: { readOnly: true },
+        input: {
+          startAdornment: (
+            <InputAdornment position="start">
+              <Box
+                component="input"
+                type="color"
+                aria-label={`${label} color`}
+                title={`Pick ${label.toLowerCase()} color`}
+                value={value ?? fallback}
+                onChange={(e) => onChange(e.target.value)}
+                sx={{
+                  width: 24,
+                  height: 24,
+                  p: 0,
+                  border: "none",
+                  bgcolor: "transparent",
+                  cursor: "pointer",
+                  "&::-webkit-color-swatch-wrapper": { p: 0 },
+                  "&::-webkit-color-swatch": { border: "none", borderRadius: "50%", boxShadow: "inset 0 0 0 1px rgba(0, 0, 0, 0.25)" },
+                }}
+              />
+            </InputAdornment>
+          ),
+          endAdornment: (
+            <InputAdornment position="end">
+              <IconButton size="small" edge="end" disabled={value === null} onClick={() => onChange(null)} aria-label={`Reset ${label.toLowerCase()} color`}>
+                <FormatColorReset fontSize="small" />
+              </IconButton>
+            </InputAdornment>
+          ),
+        },
+      }}
+      sx={{ width: 200 }}
+    />
+  );
+}
 
 export default function RaceTypeManager() {
   const navigate = useNavigate();
@@ -38,6 +95,8 @@ export default function RaceTypeManager() {
   const [formName, setFormName] = useState("");
   const [formFields, setFormFields] = useState<string[]>([]);
   const [formResultType, setFormResultType] = useState<ResultType>("time");
+  const [formBackground, setFormBackground] = useState<string | null>(null);
+  const [formForeground, setFormForeground] = useState<string | null>(null);
   const [newField, setNewField] = useState("");
   const [newFieldUnit, setNewFieldUnit] = useState("time");
   const [error, setError] = useState("");
@@ -56,6 +115,8 @@ export default function RaceTypeManager() {
     setFormName("");
     setFormFields([]);
     setFormResultType("time");
+    setFormBackground(null);
+    setFormForeground(null);
     setNewField("");
     setNewFieldUnit("time");
     setShadows([]);
@@ -69,6 +130,8 @@ export default function RaceTypeManager() {
     setFormName(t.name);
     setFormFields([...t.discipline_fields]);
     setFormResultType(t.result_type || "time");
+    setFormBackground(t.background_color ?? null);
+    setFormForeground(t.foreground_color ?? null);
     setNewField("");
     setNewFieldUnit("time");
     setShadowDiscipline("");
@@ -104,10 +167,11 @@ export default function RaceTypeManager() {
 
   const handleSave = async () => {
     try {
+      const payload = { name: formName, discipline_fields: formFields, result_type: formResultType, background_color: formBackground, foreground_color: formForeground };
       if (editingType) {
-        await updateRaceType(editingType.id, { name: formName, discipline_fields: formFields, result_type: formResultType });
+        await updateRaceType(editingType.id, payload);
       } else {
-        await createRaceType({ name: formName, discipline_fields: formFields, result_type: formResultType });
+        await createRaceType(payload);
       }
       setDialogOpen(false);
       loadTypes();
@@ -178,7 +242,9 @@ export default function RaceTypeManager() {
           <TableBody>
             {types.map((t) => (
               <TableRow key={t.id} hover sx={{ cursor: "pointer" }} onClick={() => navigate(`/race-type/${t.id}`)}>
-                <TableCell sx={{ textTransform: "capitalize" }}>{t.name}</TableCell>
+                <TableCell>
+                  <RaceTypeChip name={t.name} backgroundColor={t.background_color} foregroundColor={t.foreground_color} sx={{ textTransform: "capitalize" }} />
+                </TableCell>
                 <TableCell>
                   <Chip
                     label={t.result_type === "points" ? "Points" : t.result_type === "laps" ? "Laps" : t.result_type === "distance" ? "Distance (km)" : "Time"}
@@ -255,6 +321,23 @@ export default function RaceTypeManager() {
             </Box>
           </Box>
 
+          <Box>
+            <Typography variant="subtitle2" sx={{ mb: 1 }}>Badge Colors</Typography>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mb: 1.5 }}>
+              <BadgeColorInput label="Background" value={formBackground} fallback={DEFAULT_BADGE_BACKGROUND} onChange={setFormBackground} />
+              <BadgeColorInput
+                label="Foreground"
+                value={formForeground}
+                fallback={formBackground ? contrastText(formBackground) : DEFAULT_BADGE_FOREGROUND}
+                onChange={setFormForeground}
+              />
+            </Box>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Typography variant="body2" color="text.secondary">Preview</Typography>
+              <RaceTypeChip name={formName.trim() || "Race type"} backgroundColor={formBackground} foregroundColor={formForeground} />
+            </Box>
+          </Box>
+
           {editingType && timeFields.length > 0 && (
             <Box>
               <Typography variant="subtitle2" sx={{ mb: 0.5, display: "flex", alignItems: "center", gap: 0.5 }}>
@@ -300,7 +383,9 @@ export default function RaceTypeManager() {
                     {types
                       .filter((t) => t.id !== editingType.id)
                       .map((t) => (
-                        <MenuItem key={t.id} value={t.id}>{t.name}</MenuItem>
+                        <MenuItem key={t.id} value={t.id}>
+                          <RaceTypeChip name={t.name} backgroundColor={t.background_color} foregroundColor={t.foreground_color} />
+                        </MenuItem>
                       ))}
                   </Select>
                 </FormControl>

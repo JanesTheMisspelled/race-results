@@ -105,3 +105,10 @@ export function formatSplit(field: string, value: number): string {
   const { unit } = parseSplitField(field);
   return unit === "time" ? formatTime(value) : `${value} ${unit}`;
 }
+
+// Black or white, whichever reads better on a #rrggbb background.
+export function contrastText(background: string): string {
+  const n = parseInt(background.slice(1), 16);
+  const brightness = ((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114;
+  return brightness >= 128000 ? "#000000" : "#ffffff";
+}

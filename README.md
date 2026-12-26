@@ -46,7 +46,7 @@ npm run build
 
 ## Features
 
-- **Race Types** — Define race types with custom discipline fields (e.g. swim, cycle, run for triathlon)
+- **Race Types** — Define race types with custom discipline fields (e.g. swim, cycle, run for triathlon) and optional badge colors, used wherever the type's badge is shown
 - **Result Types** — Time-based (how long it took), distance-based (how far you went in a fixed time), laps-based (how many laps you completed), or points-based (a competition points total; lower is better)
 - **Races** — Named events with a type and location, reusable across years
 - **Results** — Per-year results with discipline splits (times by default, or any unit such as kg or m), arbitrary additional info (weather, etc.), and notes
@@ -77,11 +77,13 @@ race-results/
 │   │   ├── App.tsx           # Routes
 │   │   ├── main.tsx          # Entry point + MUI theme
 │   │   ├── components/
-│   │   │   └── Layout.tsx    # AppBar + navigation
+│   │   │   ├── Layout.tsx    # AppBar + navigation
+│   │   │   └── RaceTypeChip.tsx  # Race type badge, colored per type
 │   │   └── pages/
 │   │       ├── Dashboard.tsx
 │   │       ├── ManageRaces.tsx
 │   │       ├── RaceTypeManager.tsx
+│   │       ├── RaceTypeHistory.tsx
 │   │       ├── RaceHistory.tsx
 │   │       └── ResultForm.tsx
 │   └── package.json
@@ -140,6 +142,8 @@ race-results/
 | name | TEXT | Unique name |
 | discipline_fields | TEXT (JSON) | Array of splits, e.g. `["swim","cycle","run","strength:kg","endurance:m"]`. A bare name is a time split; `name:unit` is a plain number in that unit |
 | result_type | TEXT | `"time"`, `"distance"`, `"laps"`, or `"points"` |
+| background_color | TEXT (nullable) | Badge fill as `#rrggbb`; NULL = default chip color |
+| foreground_color | TEXT (nullable) | Badge text as `#rrggbb`; NULL = default text color, or auto black/white on a custom background |
 
 ### races
 | Column | Type | Description |

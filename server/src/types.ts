@@ -5,6 +5,9 @@ export interface RaceType {
   name: string;
   discipline_fields: string[];
   result_type: ResultType;
+  // Badge colors as #rrggbb; null keeps the default chip look.
+  background_color?: string | null;
+  foreground_color?: string | null;
 }
 
 export interface Race {
@@ -15,6 +18,8 @@ export interface Race {
   race_type_name?: string;
   discipline_fields?: string[];
   result_type?: ResultType;
+  race_type_background_color?: string | null;
+  race_type_foreground_color?: string | null;
 }
 
 export interface RaceResult {
@@ -37,6 +42,8 @@ export interface RaceResult {
   race_type_name?: string;
   discipline_fields?: string[];
   result_type?: ResultType;
+  race_type_background_color?: string | null;
+  race_type_foreground_color?: string | null;
   is_shadow?: boolean;
   shadow_discipline?: string;
   shadow_parent_result_id?: number;
@@ -48,12 +55,16 @@ export interface CreateRaceType {
   name: string;
   discipline_fields: string[];
   result_type?: ResultType;
+  background_color?: string | null;
+  foreground_color?: string | null;
 }
 
 export interface UpdateRaceType {
   name?: string;
   discipline_fields?: string[];
   result_type?: ResultType;
+  background_color?: string | null;
+  foreground_color?: string | null;
 }
 
 export interface CreateRace {

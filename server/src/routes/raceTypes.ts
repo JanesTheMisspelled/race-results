@@ -10,6 +10,14 @@ function splitUnit(field: string): string {
   return i === -1 ? "time" : field.slice(i + 1);
 }
 
+// Badge colors are stored as `#rrggbb`; null keeps the default chip look.
+function parseColor(value: unknown): { color: string | null; invalid: boolean } {
+  if (value == null) return { color: null, invalid: false };
+  return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)
+    ? { color: value.toLowerCase(), invalid: false }
+    : { color: null, invalid: true };
+}
+
 router.get("/", (_req: Request, res: Response) => {
   const types = db.prepare("SELECT * FROM race_types ORDER BY name").all();
   res.json(
@@ -45,7 +53,8 @@ router.get("/:id/results", (req: Request, res: Response) => {
   const results = db
     .prepare(
       `SELECT rr.*, r.name as race_name, r.location, r.race_type_id,
-              rt.name as race_type_name, rt.discipline_fields, rt.result_type
+              rt.name as race_type_name, rt.discipline_fields, rt.result_type,
+              rt.background_color as race_type_background_color, rt.foreground_color as race_type_foreground_color
        FROM race_results rr
        JOIN races r ON rr.race_id = r.id
        JOIN race_types rt ON r.race_type_id = rt.id
@@ -127,6 +136,8 @@ function buildShadowResults(targetTypeId: number): any[] {
         location: p.location,
         race_type_id: target.id,
         race_type_name: target.name,
+        race_type_background_color: target.background_color,
+        race_type_foreground_color: target.foreground_color,
         discipline_fields: targetFields,
         result_type: target.result_type,
         is_shadow: true,
@@ -142,13 +153,20 @@ function buildShadowResults(targetTypeId: number): any[] {
 }
 
 router.post("/", (req: Request, res: Response) => {
-  const { name, discipline_fields, result_type } = req.body;
+  const { name, discipline_fields, result_type, background_color, foreground_color } = req.body;
   if (!name || !Array.isArray(discipline_fields)) {
     return res.status(400).json({ error: "name and discipline_fields are required" });
   }
+  const background = parseColor(background_color);
+  const foreground = parseColor(foreground_color);
+  if (background.invalid || foreground.invalid) {
+    return res.status(400).json({ error: "background_color and foreground_color must be #rrggbb colors" });
+  }
   const rtype = result_type === "distance" || result_type === "laps" || result_type === "points" ? result_type : "time";
   try {
-    const result = db.prepare("INSERT INTO race_types (name, discipline_fields, result_type) VALUES (?, ?, ?)").run(name, JSON.stringify(discipline_fields), rtype);
+    const result = db
+      .prepare("INSERT INTO race_types (name, discipline_fields, result_type, background_color, foreground_color) VALUES (?, ?, ?, ?, ?)")
+      .run(name, JSON.stringify(discipline_fields), rtype, background.color, foreground.color);
     const type = db.prepare("SELECT * FROM race_types WHERE id = ?").get(result.lastInsertRowid) as any;
     res.status(201).json({ ...type, discipline_fields: JSON.parse(type.discipline_fields) });
   } catch (err: any) {
@@ -158,9 +176,16 @@ router.post("/", (req: Request, res: Response) => {
 });
 
 router.put("/:id", (req: Request, res: Response) => {
-  const { name, discipline_fields, result_type } = req.body;
+  const { name, discipline_fields, result_type, background_color, foreground_color } = req.body;
   const existing = db.prepare("SELECT * FROM race_types WHERE id = ?").get(req.params.id) as any;
   if (!existing) return res.status(404).json({ error: "Race type not found" });
+
+  // A color left out of the request keeps its stored value; null clears it.
+  const background = parseColor(background_color === undefined ? existing.background_color : background_color);
+  const foreground = parseColor(foreground_color === undefined ? existing.foreground_color : foreground_color);
+  if (background.invalid || foreground.invalid) {
+    return res.status(400).json({ error: "background_color and foreground_color must be #rrggbb colors" });
+  }
 
   const newName = name ?? existing.name;
   const newFields = discipline_fields !== undefined ? discipline_fields : JSON.parse(existing.discipline_fields);
@@ -172,7 +197,8 @@ router.put("/:id", (req: Request, res: Response) => {
         : existing.result_type || "time";
 
   try {
-    db.prepare("UPDATE race_types SET name = ?, discipline_fields = ?, result_type = ? WHERE id = ?").run(newName, JSON.stringify(newFields), newResultType, req.params.id);
+    db.prepare("UPDATE race_types SET name = ?, discipline_fields = ?, result_type = ?, background_color = ?, foreground_color = ? WHERE id = ?")
+      .run(newName, JSON.stringify(newFields), newResultType, background.color, foreground.color, req.params.id);
     const updated = db.prepare("SELECT * FROM race_types WHERE id = ?").get(req.params.id) as any;
     res.json({ ...updated, discipline_fields: JSON.parse(updated.discipline_fields) });
   } catch (err: any) {

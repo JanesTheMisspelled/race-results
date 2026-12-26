@@ -22,6 +22,7 @@ import { Add, Edit, Delete, TrendingUp } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { getRaces, createRace, updateRace, deleteRace, getRaceTypes } from "../api";
 import type { Race, RaceType } from "../types";
+import RaceTypeChip from "../components/RaceTypeChip";
 
 export default function ManageRaces() {
   const navigate = useNavigate();
@@ -99,7 +100,12 @@ export default function ManageRaces() {
             <Card>
               <CardContent>
                 <Typography variant="h6">{race.name}</Typography>
-                <Chip label={race.race_type_name} size="small" sx={{ my: 1 }} />
+                <RaceTypeChip
+                  name={race.race_type_name}
+                  backgroundColor={race.race_type_background_color}
+                  foregroundColor={race.race_type_foreground_color}
+                  sx={{ my: 1 }}
+                />
                 {race.result_type === "distance" && (
                   <Chip label="Distance" size="small" color="secondary" variant="outlined" sx={{ my: 1, ml: 0.5 }} />
                 )}
@@ -152,7 +158,7 @@ export default function ManageRaces() {
           >
             {raceTypes.map((t) => (
               <MenuItem key={t.id} value={t.id}>
-                {t.name}
+                <RaceTypeChip name={t.name} backgroundColor={t.background_color} foregroundColor={t.foreground_color} />
               </MenuItem>
             ))}
           </TextField>

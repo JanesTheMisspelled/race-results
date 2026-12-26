@@ -4,6 +4,7 @@ import { ReportProblem } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { getRaces, getRaceTypes, getResults, formatResult, getAllRaceTypeShadows, splitLabel, parseSplitField } from "../api";
 import type { Race, RaceResult, RaceType, RaceTypeShadow } from "../types";
+import RaceTypeChip from "../components/RaceTypeChip";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -76,7 +77,11 @@ export default function Dashboard() {
                     <Box sx={{ minWidth: 0, flex: 1 }}>
                       <Typography variant="body2">{race.name}</Typography>
                       <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 0.5, mt: 0.5 }}>
-                        <Chip label={race.race_type_name} size="small" />
+                        <RaceTypeChip
+                          name={race.race_type_name}
+                          backgroundColor={race.race_type_background_color}
+                          foregroundColor={race.race_type_foreground_color}
+                        />
                         {race.result_type === "distance" && (
                           <Chip label="Distance" size="small" color="secondary" variant="outlined" />
                         )}
@@ -123,7 +128,7 @@ export default function Dashboard() {
                 <ListItemButton onClick={() => navigate(`/race-type/${t.id}`)} sx={{ py: 1 }}>
                   <Box sx={{ display: "flex", alignItems: "center", width: "100%", gap: 1 }}>
                     <Box sx={{ minWidth: 0, flex: 1 }}>
-                      <Typography variant="body2" sx={{ textTransform: "capitalize" }}>{t.name}</Typography>
+                      <RaceTypeChip name={t.name} backgroundColor={t.background_color} foregroundColor={t.foreground_color} sx={{ textTransform: "capitalize" }} />
                       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mt: 0.5 }}>
                         <Chip
                           label={t.result_type === "points" ? "Points" : t.result_type === "laps" ? "Laps" : t.result_type === "distance" ? "Distance" : "Time"}
@@ -198,7 +203,13 @@ export default function Dashboard() {
                       </Box>
                     </td>
                     <td>{formatResult(r)}</td>
-                    <td><Chip label={r.race_type_name} size="small" /></td>
+                    <td>
+                      <RaceTypeChip
+                        name={r.race_type_name}
+                        backgroundColor={r.race_type_background_color}
+                        foregroundColor={r.race_type_foreground_color}
+                      />
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -21,7 +21,9 @@ db.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE,
     discipline_fields TEXT NOT NULL DEFAULT '[]',
-    result_type TEXT NOT NULL DEFAULT 'time' CHECK(result_type IN ('time', 'distance', 'laps', 'points'))
+    result_type TEXT NOT NULL DEFAULT 'time' CHECK(result_type IN ('time', 'distance', 'laps', 'points')),
+    background_color TEXT,
+    foreground_color TEXT
   );
 
   CREATE TABLE IF NOT EXISTS races (
@@ -100,6 +102,13 @@ if (raceTypesSchema && !raceTypesSchema.sql.includes("'points'")) {
     ALTER TABLE race_types__new RENAME TO race_types;
   `);
     db.pragma("foreign_keys = ON");
+}
+// Badge colors were added after the race_types table; both are nullable.
+const raceTypeColumns = db.prepare("PRAGMA table_info(race_types)").all().map((col) => col.name);
+for (const column of ["background_color", "foreground_color"]) {
+    if (!raceTypeColumns.includes(column)) {
+        db.exec(`ALTER TABLE race_types ADD COLUMN ${column} TEXT`);
+    }
 }
 const hasDistance = db.prepare("PRAGMA table_info(race_results)").all().some((col) => col.name === "distance");
 if (!hasDistance) {

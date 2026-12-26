@@ -8,7 +8,8 @@ const database_1 = __importDefault(require("../database"));
 const router = (0, express_1.Router)();
 router.get("/", (_req, res) => {
     const races = database_1.default
-        .prepare(`SELECT r.*, rt.name as race_type_name, rt.discipline_fields, rt.result_type
+        .prepare(`SELECT r.*, rt.name as race_type_name, rt.discipline_fields, rt.result_type,
+              rt.background_color as race_type_background_color, rt.foreground_color as race_type_foreground_color
        FROM races r
        JOIN race_types rt ON r.race_type_id = rt.id
        ORDER BY r.name`)
@@ -20,7 +21,8 @@ router.get("/", (_req, res) => {
 });
 router.get("/:id", (req, res) => {
     const race = database_1.default
-        .prepare(`SELECT r.*, rt.name as race_type_name, rt.discipline_fields, rt.result_type
+        .prepare(`SELECT r.*, rt.name as race_type_name, rt.discipline_fields, rt.result_type,
+              rt.background_color as race_type_background_color, rt.foreground_color as race_type_foreground_color
        FROM races r
        JOIN race_types rt ON r.race_type_id = rt.id
        WHERE r.id = ?`)
@@ -35,7 +37,8 @@ router.get("/:id/results", (req, res) => {
         return res.status(404).json({ error: "Race not found" });
     const results = database_1.default
         .prepare(`SELECT rr.*, r.name as race_name, r.location, r.race_type_id,
-              rt.name as race_type_name, rt.discipline_fields, rt.result_type
+              rt.name as race_type_name, rt.discipline_fields, rt.result_type,
+              rt.background_color as race_type_background_color, rt.foreground_color as race_type_foreground_color
        FROM race_results rr
        JOIN races r ON rr.race_id = r.id
        JOIN race_types rt ON r.race_type_id = rt.id
@@ -58,7 +61,8 @@ router.post("/", (req, res) => {
     try {
         const result = database_1.default.prepare("INSERT INTO races (name, race_type_id, location) VALUES (?, ?, ?)").run(name, race_type_id, location || "");
         const race = database_1.default
-            .prepare(`SELECT r.*, rt.name as race_type_name, rt.discipline_fields, rt.result_type
+            .prepare(`SELECT r.*, rt.name as race_type_name, rt.discipline_fields, rt.result_type,
+                rt.background_color as race_type_background_color, rt.foreground_color as race_type_foreground_color
          FROM races r JOIN race_types rt ON r.race_type_id = rt.id
          WHERE r.id = ?`)
             .get(result.lastInsertRowid);
@@ -83,7 +87,8 @@ router.put("/:id", (req, res) => {
     try {
         database_1.default.prepare("UPDATE races SET name = ?, race_type_id = ?, location = ? WHERE id = ?").run(newName, newTypeId, newLocation, req.params.id);
         const race = database_1.default
-            .prepare(`SELECT r.*, rt.name as race_type_name, rt.discipline_fields, rt.result_type
+            .prepare(`SELECT r.*, rt.name as race_type_name, rt.discipline_fields, rt.result_type,
+                rt.background_color as race_type_background_color, rt.foreground_color as race_type_foreground_color
          FROM races r JOIN race_types rt ON r.race_type_id = rt.id
          WHERE r.id = ?`)
             .get(req.params.id);

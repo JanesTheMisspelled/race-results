@@ -8,7 +8,8 @@ const database_1 = __importDefault(require("../database"));
 const router = (0, express_1.Router)();
 const RESULT_FIELDS = `
   rr.*, r.name as race_name, r.location, r.race_type_id,
-  rt.name as race_type_name, rt.discipline_fields, rt.result_type
+  rt.name as race_type_name, rt.discipline_fields, rt.result_type,
+  rt.background_color as race_type_background_color, rt.foreground_color as race_type_foreground_color
 `.trim();
 const JOIN = `
   FROM race_results rr
