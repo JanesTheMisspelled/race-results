@@ -115,6 +115,9 @@ export default function ManageRaces() {
                 {race.result_type === "points" && (
                   <Chip label="Points" size="small" color="warning" variant="outlined" sx={{ my: 1, ml: 0.5 }} />
                 )}
+                {race.result_type === "kg" && (
+                  <Chip label="Weight" size="small" color="error" variant="outlined" sx={{ my: 1, ml: 0.5 }} />
+                )}
                 {race.location && (
                   <Typography variant="body2" color="text.secondary">
                     {race.location}

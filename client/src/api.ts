@@ -36,6 +36,7 @@ export const createResult = (data: {
   distance?: number;
   laps?: number;
   points?: number;
+  weight?: number;
   discipline_data: Record<string, number>;
   additional_info: Record<string, string>;
   notes?: string;
@@ -81,6 +82,9 @@ export function formatResult(result: RaceResult): string {
   }
   if (result.result_type === "points") {
     return result.points > 0 ? `${result.points} ${result.points === 1 ? "point" : "points"}` : "-";
+  }
+  if (result.result_type === "kg") {
+    return result.weight > 0 ? `${result.weight} kg` : "-";
   }
   return formatTime(result.total_time);
 }

@@ -1,6 +1,6 @@
 # Race Results Tracker
 
-A web application for storing and tracking race results over time. Supports different race types with discipline-specific fields, time-based, distance-based, laps-based, and points-based scoring, and progress charts.
+A web application for storing and tracking race results over time. Supports different race types with discipline-specific fields, time-based, distance-based, laps-based, points-based, and weight-based (kg) scoring, and progress charts.
 
 ## Tech Stack
 
@@ -47,7 +47,7 @@ npm run build
 ## Features
 
 - **Race Types** — Define race types with custom discipline fields (e.g. swim, cycle, run for triathlon) and optional badge colors, used wherever the type's badge is shown
-- **Result Types** — Time-based (how long it took), distance-based (how far you went in a fixed time), laps-based (how many laps you completed), or points-based (a competition points total; lower is better)
+- **Result Types** — Time-based (how long it took), distance-based (how far you went in a fixed time), laps-based (how many laps you completed), points-based (a competition points total; lower is better), or weight-based (total weight lifted in kg; higher is better)
 - **Races** — Named events with a type and location, reusable across years
 - **Results** — Per-year results with discipline splits (times by default, or any unit such as kg or m), arbitrary additional info (weather, etc.), and notes
 - **Dashboard** — Overview of all races and recent results
@@ -141,7 +141,7 @@ race-results/
 | id | INTEGER PK | Auto-increment |
 | name | TEXT | Unique name |
 | discipline_fields | TEXT (JSON) | Array of splits, e.g. `["swim","cycle","run","strength:kg","endurance:m"]`. A bare name is a time split; `name:unit` is a plain number in that unit |
-| result_type | TEXT | `"time"`, `"distance"`, `"laps"`, or `"points"` |
+| result_type | TEXT | `"time"`, `"distance"`, `"laps"`, `"points"`, or `"kg"` |
 | background_color | TEXT (nullable) | Badge fill as `#rrggbb`; NULL = default chip color |
 | foreground_color | TEXT (nullable) | Badge text as `#rrggbb`; NULL = default text color, or auto black/white on a custom background |
 
@@ -163,6 +163,7 @@ race-results/
 | distance | REAL | Distance in km (for distance-based races) |
 | laps | INTEGER | Number of laps completed (for laps-based races) |
 | points | REAL | Points total (for points-based races) |
+| weight | REAL | Total weight lifted in kg (for kg-based races) |
 | discipline_data | TEXT (JSON) | Key-value splits keyed by field name: seconds for time splits, the plain number for other units |
 | additional_info | TEXT (JSON) | Arbitrary key-value pairs, e.g. `{"Weather": "Sunny"}` |
 | notes | TEXT | Free-text notes |
@@ -209,3 +210,4 @@ The database is seeded with default race types on first run:
 | Timed Cycling | — | Distance |
 | Backyard Ultra | — | Laps |
 | ATHX | strength:kg, endurance:m, metcon_x | Points |
+| Power Lifting | squat:kg, bench:kg, deadlift:kg | Weight (kg) |

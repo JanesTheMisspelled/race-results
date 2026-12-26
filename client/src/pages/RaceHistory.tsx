@@ -90,7 +90,8 @@ export default function RaceHistory() {
   const isDistanceType = race.result_type === "distance";
   const isLapsType = race.result_type === "laps";
   const isPointsType = race.result_type === "points";
-  const isZeroBased = isDistanceType || isLapsType || isPointsType;
+  const isKgType = race.result_type === "kg";
+  const isZeroBased = isDistanceType || isLapsType || isPointsType || isKgType;
 
   const visibleResults = results.filter((r) => !r.organizer_changed);
   const hiddenCount = results.length - visibleResults.length;
@@ -99,18 +100,20 @@ export default function RaceHistory() {
     .sort((a, b) => a.year - b.year)
     .map((r) => ({
       year: r.year,
-      value: isPointsType ? r.points : isLapsType ? r.laps : isDistanceType ? r.distance : r.total_time,
+      value: isPointsType ? r.points : isKgType ? r.weight : isLapsType ? r.laps : isDistanceType ? r.distance : r.total_time,
       label: formatResult(r),
     }));
 
   const formatChartValue = (val: number) =>
     isPointsType
       ? `${val} ${val === 1 ? "point" : "points"}`
-      : isLapsType
-        ? `${val} ${val === 1 ? "lap" : "laps"}`
-        : isDistanceType
-          ? `${val.toFixed(2)} km`
-          : formatTime(val);
+      : isKgType
+        ? `${val} kg`
+        : isLapsType
+          ? `${val} ${val === 1 ? "lap" : "laps"}`
+          : isDistanceType
+            ? `${val.toFixed(2)} km`
+            : formatTime(val);
 
   return (
     <>
@@ -128,9 +131,9 @@ export default function RaceHistory() {
               size="medium"
             />
             <Chip
-              label={isPointsType ? "Points-based" : isLapsType ? "Laps-based" : isDistanceType ? "Distance-based" : "Time-based"}
+              label={isPointsType ? "Points-based" : isKgType ? "Weight-based" : isLapsType ? "Laps-based" : isDistanceType ? "Distance-based" : "Time-based"}
               size="small"
-              color={isPointsType ? "warning" : isLapsType ? "success" : isDistanceType ? "secondary" : "primary"}
+              color={isPointsType ? "warning" : isKgType ? "error" : isLapsType ? "success" : isDistanceType ? "secondary" : "primary"}
               variant="outlined"
             />
             {race.location && (
@@ -146,7 +149,7 @@ export default function RaceHistory() {
       {(chartData.length > 1 || hiddenCount > 0) && (
         <Paper sx={{ p: 2, mb: 3 }}>
           <Typography variant="h6" sx={{ mb: 1 }}>
-            Progress Over Time ({isPointsType ? "Points" : isLapsType ? "Laps" : isDistanceType ? "Distance (km)" : "Total Time"})
+            Progress Over Time ({isPointsType ? "Points" : isKgType ? "Weight (kg)" : isLapsType ? "Laps" : isDistanceType ? "Distance (km)" : "Total Time"})
           </Typography>
           {hiddenCount > 0 && (
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
@@ -162,11 +165,11 @@ export default function RaceHistory() {
                   domain={isZeroBased ? [0, "dataMax + 1"] : ["dataMin - 60", "dataMax + 60"]}
                   tickFormatter={formatChartValue}
                 />
-                <Tooltip formatter={(value) => [formatChartValue(Number(value)), isPointsType ? "Points" : isLapsType ? "Laps" : isDistanceType ? "Distance" : "Total Time"]} />
+                <Tooltip formatter={(value) => [formatChartValue(Number(value)), isPointsType ? "Points" : isKgType ? "Weight" : isLapsType ? "Laps" : isDistanceType ? "Distance" : "Total Time"]} />
                 <Line
                   type="monotone"
                   dataKey="value"
-                  stroke={isPointsType ? "#00796b" : isLapsType ? "#2e7d32" : isDistanceType ? "#9c27b0" : "#1976d2"}
+                  stroke={isPointsType ? "#00796b" : isKgType ? "#c62828" : isLapsType ? "#2e7d32" : isDistanceType ? "#9c27b0" : "#1976d2"}
                   strokeWidth={2}
                   dot={{ r: 5 }}
                 />
@@ -187,7 +190,7 @@ export default function RaceHistory() {
             <TableHead>
               <TableRow>
                 <TableCell>Year</TableCell>
-                <TableCell>{isPointsType ? "Points" : isLapsType ? "Laps" : isDistanceType ? "Distance (km)" : "Total Time"}</TableCell>
+                <TableCell>{isPointsType ? "Points" : isKgType ? "Weight (kg)" : isLapsType ? "Laps" : isDistanceType ? "Distance (km)" : "Total Time"}</TableCell>
                 {race.discipline_fields && race.discipline_fields.length > 0 &&
                   race.discipline_fields.map((f) => <TableCell key={f}>{splitLabel(f)}</TableCell>)}
                 <TableCell>Notes</TableCell>

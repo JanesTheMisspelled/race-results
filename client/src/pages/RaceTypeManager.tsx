@@ -247,9 +247,9 @@ export default function RaceTypeManager() {
                 </TableCell>
                 <TableCell>
                   <Chip
-                    label={t.result_type === "points" ? "Points" : t.result_type === "laps" ? "Laps" : t.result_type === "distance" ? "Distance (km)" : "Time"}
+                    label={t.result_type === "points" ? "Points" : t.result_type === "laps" ? "Laps" : t.result_type === "distance" ? "Distance (km)" : t.result_type === "kg" ? "Weight (kg)" : "Time"}
                     size="small"
-                    color={t.result_type === "points" ? "warning" : t.result_type === "laps" ? "success" : t.result_type === "distance" ? "secondary" : "primary"}
+                    color={t.result_type === "points" ? "warning" : t.result_type === "laps" ? "success" : t.result_type === "distance" ? "secondary" : t.result_type === "kg" ? "error" : "primary"}
                     variant="outlined"
                   />
                 </TableCell>
@@ -293,6 +293,7 @@ export default function RaceTypeManager() {
             <MenuItem value="distance">Distance — how far you went (higher is better)</MenuItem>
             <MenuItem value="laps">Laps — how many laps you completed (higher is better)</MenuItem>
             <MenuItem value="points">Points — a competition points total (lower is better)</MenuItem>
+            <MenuItem value="kg">Weight — total weight lifted in kg (higher is better)</MenuItem>
           </TextField>
           <Box>
             <Typography variant="subtitle2" sx={{ mb: 1 }}>

@@ -22,7 +22,7 @@ db.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE,
     discipline_fields TEXT NOT NULL DEFAULT '[]',
-    result_type TEXT NOT NULL DEFAULT 'time' CHECK(result_type IN ('time', 'distance', 'laps', 'points')),
+    result_type TEXT NOT NULL DEFAULT 'time' CHECK(result_type IN ('time', 'distance', 'laps', 'points', 'kg')),
     background_color TEXT,
     foreground_color TEXT
   );
@@ -44,6 +44,7 @@ db.exec(`
     distance REAL NOT NULL DEFAULT 0,
     laps INTEGER NOT NULL DEFAULT 0,
     points REAL NOT NULL DEFAULT 0,
+    weight REAL NOT NULL DEFAULT 0,
     discipline_data TEXT NOT NULL DEFAULT '{}',
     additional_info TEXT NOT NULL DEFAULT '{}',
     notes TEXT NOT NULL DEFAULT '',
@@ -83,21 +84,21 @@ db.exec(`
 
 const hasResultType = db.prepare("PRAGMA table_info(race_types)").all().some((col: any) => col.name === "result_type");
 if (!hasResultType) {
-  db.exec("ALTER TABLE race_types ADD COLUMN result_type TEXT NOT NULL DEFAULT 'time' CHECK(result_type IN ('time', 'distance', 'laps', 'points'))");
+  db.exec("ALTER TABLE race_types ADD COLUMN result_type TEXT NOT NULL DEFAULT 'time' CHECK(result_type IN ('time', 'distance', 'laps', 'points', 'kg'))");
 }
 
-// The result_type CHECK constraint must list every result type. 'points' is the
-// newest, so any database that does not permit it yet (including pre-'laps' ones)
+// The result_type CHECK constraint must list every result type. 'kg' is the
+// newest, so any database that does not permit it yet (including pre-'points' ones)
 // has a tighter constraint and gets its race_types table rebuilt.
 const raceTypesSchema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='race_types'").get() as { sql: string } | undefined;
-if (raceTypesSchema && !raceTypesSchema.sql.includes("'points'")) {
+if (raceTypesSchema && !raceTypesSchema.sql.includes("'kg'")) {
   db.pragma("foreign_keys = OFF");
   db.exec(`
     CREATE TABLE race_types__new (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL UNIQUE,
       discipline_fields TEXT NOT NULL DEFAULT '[]',
-      result_type TEXT NOT NULL DEFAULT 'time' CHECK(result_type IN ('time', 'distance', 'laps', 'points'))
+      result_type TEXT NOT NULL DEFAULT 'time' CHECK(result_type IN ('time', 'distance', 'laps', 'points', 'kg'))
     );
     INSERT INTO race_types__new (id, name, discipline_fields, result_type)
       SELECT id, name, discipline_fields, result_type FROM race_types;
@@ -128,6 +129,11 @@ if (!hasLaps) {
 const hasPoints = db.prepare("PRAGMA table_info(race_results)").all().some((col: any) => col.name === "points");
 if (!hasPoints) {
   db.exec("ALTER TABLE race_results ADD COLUMN points REAL NOT NULL DEFAULT 0");
+}
+
+const hasWeight = db.prepare("PRAGMA table_info(race_results)").all().some((col: any) => col.name === "weight");
+if (!hasWeight) {
+  db.exec("ALTER TABLE race_results ADD COLUMN weight REAL NOT NULL DEFAULT 0");
 }
 
 const hasOrganizerChanged = db.prepare("PRAGMA table_info(race_results)").all().some((col: any) => col.name === "organizer_changed");
@@ -168,6 +174,7 @@ if (seedRaceTypes.count === 0) {
   // ATHX is decided on a points total (lowest ranks first) across three workouts with
   // different units: Strength (kg lifted), Endurance (m) and MetCon X (time).
   insertType.run("ATHX", JSON.stringify(["strength:kg", "endurance:m", "metcon_x"]), "points");
+  insertType.run("Power Lifting", JSON.stringify(["squat:kg", "bench:kg", "deadlift:kg"]), "kg");
 }
 
 export default db;

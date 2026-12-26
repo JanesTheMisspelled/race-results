@@ -1,4 +1,4 @@
-export type ResultType = "time" | "distance" | "laps" | "points";
+export type ResultType = "time" | "distance" | "laps" | "points" | "kg";
 export interface RaceType {
     id: number;
     name: string;
@@ -26,6 +26,7 @@ export interface RaceResult {
     distance: number;
     laps: number;
     points: number;
+    weight: number;
     discipline_data: Record<string, number>;
     additional_info: Record<string, string>;
     notes: string;
@@ -77,6 +78,7 @@ export interface CreateRaceResult {
     distance?: number;
     laps?: number;
     points?: number;
+    weight?: number;
     discipline_data?: Record<string, number>;
     additional_info?: Record<string, string>;
     notes?: string;
@@ -89,6 +91,7 @@ export interface UpdateRaceResult {
     distance?: number;
     laps?: number;
     points?: number;
+    weight?: number;
     discipline_data?: Record<string, number>;
     additional_info?: Record<string, string>;
     notes?: string;

@@ -111,6 +111,7 @@ function buildShadowResults(targetTypeId) {
                 distance: 0,
                 laps: 0,
                 points: 0,
+                weight: 0,
                 discipline_data: {},
                 additional_info: JSON.parse(p.additional_info),
                 notes: p.notes,
@@ -145,7 +146,7 @@ router.post("/", (req, res) => {
     if (background.invalid || foreground.invalid) {
         return res.status(400).json({ error: "background_color and foreground_color must be #rrggbb colors" });
     }
-    const rtype = result_type === "distance" || result_type === "laps" || result_type === "points" ? result_type : "time";
+    const rtype = result_type === "distance" || result_type === "laps" || result_type === "points" || result_type === "kg" ? result_type : "time";
     try {
         const result = database_1.default
             .prepare("INSERT INTO race_types (name, discipline_fields, result_type, background_color, foreground_color) VALUES (?, ?, ?, ?, ?)")
@@ -172,7 +173,7 @@ router.put("/:id", (req, res) => {
     }
     const newName = name ?? existing.name;
     const newFields = discipline_fields !== undefined ? discipline_fields : JSON.parse(existing.discipline_fields);
-    const newResultType = result_type === "distance" || result_type === "laps" || result_type === "points"
+    const newResultType = result_type === "distance" || result_type === "laps" || result_type === "points" || result_type === "kg"
         ? result_type
         : result_type === "time"
             ? "time"
