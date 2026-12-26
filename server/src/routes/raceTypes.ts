@@ -3,6 +3,13 @@ import db from "../database";
 
 const router = Router();
 
+// A discipline field is stored as `name` (a time split) or `name:unit`; only time
+// splits can be shadowed, since the split becomes the target result's time.
+function splitUnit(field: string): string {
+  const i = field.indexOf(":");
+  return i === -1 ? "time" : field.slice(i + 1);
+}
+
 router.get("/", (_req: Request, res: Response) => {
   const types = db.prepare("SELECT * FROM race_types ORDER BY name").all();
   res.json(
@@ -85,7 +92,7 @@ function buildShadowResults(targetTypeId: number): any[] {
 
   for (const s of shadows) {
     const sourceFields: string[] = JSON.parse(s.source_discipline_fields);
-    if (!sourceFields.includes(s.discipline_field)) continue;
+    if (!sourceFields.includes(s.discipline_field) || splitUnit(s.discipline_field) !== "time") continue;
 
     const parents = db
       .prepare(
@@ -208,6 +215,9 @@ router.post("/:id/shadows", (req: Request, res: Response) => {
   const fields: string[] = JSON.parse(src.discipline_fields);
   if (!fields.includes(discipline_field)) {
     return res.status(400).json({ error: "Discipline field does not exist on this race type" });
+  }
+  if (splitUnit(discipline_field) !== "time") {
+    return res.status(400).json({ error: "Only time splits can be shadowed" });
   }
   const tgt = db.prepare("SELECT * FROM race_types WHERE id = ?").get(targetId) as any;
   if (!tgt) return res.status(404).json({ error: "Target race type not found" });

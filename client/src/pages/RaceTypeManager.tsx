@@ -19,6 +19,7 @@ import {
   Chip,
   Snackbar,
   Alert,
+  Autocomplete,
   MenuItem,
   FormControl,
   InputLabel,
@@ -26,7 +27,7 @@ import {
 } from "@mui/material";
 import { Add, Edit, Delete, TrendingUp, Link as LinkIcon } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
-import { getRaceTypes, createRaceType, updateRaceType, deleteRaceType, getRaceTypeShadows, createRaceTypeShadow, deleteRaceTypeShadow } from "../api";
+import { getRaceTypes, createRaceType, updateRaceType, deleteRaceType, getRaceTypeShadows, createRaceTypeShadow, deleteRaceTypeShadow, splitLabel, parseSplitField, SPLIT_UNITS } from "../api";
 import type { RaceType, ResultType, RaceTypeShadow } from "../types";
 
 export default function RaceTypeManager() {
@@ -38,6 +39,7 @@ export default function RaceTypeManager() {
   const [formFields, setFormFields] = useState<string[]>([]);
   const [formResultType, setFormResultType] = useState<ResultType>("time");
   const [newField, setNewField] = useState("");
+  const [newFieldUnit, setNewFieldUnit] = useState("time");
   const [error, setError] = useState("");
   const [shadows, setShadows] = useState<RaceTypeShadow[]>([]);
   const [shadowDiscipline, setShadowDiscipline] = useState("");
@@ -55,6 +57,7 @@ export default function RaceTypeManager() {
     setFormFields([]);
     setFormResultType("time");
     setNewField("");
+    setNewFieldUnit("time");
     setShadows([]);
     setShadowDiscipline("");
     setShadowTarget(0);
@@ -67,6 +70,7 @@ export default function RaceTypeManager() {
     setFormFields([...t.discipline_fields]);
     setFormResultType(t.result_type || "time");
     setNewField("");
+    setNewFieldUnit("time");
     setShadowDiscipline("");
     setShadowTarget(0);
     setShadows([]);
@@ -79,11 +83,20 @@ export default function RaceTypeManager() {
   };
 
   const addField = () => {
-    if (newField.trim() && !formFields.includes(newField.trim())) {
-      setFormFields([...formFields, newField.trim()]);
-      setNewField("");
+    const name = newField.trim();
+    if (!name) return;
+    if (name.includes(":")) {
+      setError("Field names can't contain ':'");
+      return;
     }
+    const unit = newFieldUnit.trim().toLowerCase();
+    const field = unit && unit !== "time" ? `${name}:${unit}` : name;
+    if (!formFields.includes(field)) setFormFields([...formFields, field]);
+    setNewField("");
+    setNewFieldUnit("time");
   };
+
+  const timeFields = formFields.filter((f) => parseSplitField(f).unit === "time");
 
   const removeField = (index: number) => {
     setFormFields(formFields.filter((_, i) => i !== index));
@@ -178,7 +191,7 @@ export default function RaceTypeManager() {
                   {t.discipline_fields.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">None</Typography>
                   ) : (
-                    t.discipline_fields.map((f) => <Chip key={f} label={f} size="small" sx={{ mr: 0.5 }} />)
+                    t.discipline_fields.map((f) => <Chip key={f} label={splitLabel(f)} size="small" sx={{ mr: 0.5 }} />)
                   )}
                 </TableCell>
                 <TableCell align="right" onClick={(e) => e.stopPropagation()}>
@@ -217,28 +230,38 @@ export default function RaceTypeManager() {
           </TextField>
           <Box>
             <Typography variant="subtitle2" sx={{ mb: 1 }}>
-              Discipline Fields (e.g. swim, cycle, run)
+              Discipline Fields (e.g. swim, cycle, run) — time by default, or pick another unit
             </Typography>
             <Box sx={{ display: "flex", gap: 1, mb: 1 }}>
               {formFields.map((f, i) => (
-                <Chip key={i} label={f} onDelete={() => removeField(i)} />
+                <Chip key={i} label={splitLabel(f)} onDelete={() => removeField(i)} />
               ))}
             </Box>
             <Box sx={{ display: "flex", gap: 1 }}>
-              <TextField size="small" value={newField} onChange={(e) => setNewField(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addField()} placeholder="Add field" />
+              <TextField size="small" value={newField} onChange={(e) => setNewField(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addField()} placeholder="Add field" sx={{ flexGrow: 1 }} />
+              <Autocomplete
+                size="small"
+                freeSolo
+                disableClearable
+                options={SPLIT_UNITS}
+                value={newFieldUnit}
+                onInputChange={(_, value) => setNewFieldUnit(value)}
+                sx={{ width: 130 }}
+                renderInput={(params) => <TextField {...params} label="Unit" />}
+              />
               <Button onClick={addField} disabled={!newField.trim()}>
                 Add
               </Button>
             </Box>
           </Box>
 
-          {editingType && formFields.length > 0 && (
+          {editingType && timeFields.length > 0 && (
             <Box>
               <Typography variant="subtitle2" sx={{ mb: 0.5, display: "flex", alignItems: "center", gap: 0.5 }}>
                 <LinkIcon fontSize="small" /> Shadow Disciplines
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                Mirror a discipline split into another race type (e.g. Triathlon <em>run</em> → Marathon).
+                Mirror a time split into another race type (e.g. Triathlon <em>run</em> → Marathon).
               </Typography>
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mb: 1 }}>
                 {shadows.length === 0 ? (
@@ -262,7 +285,7 @@ export default function RaceTypeManager() {
                     label="Discipline"
                     onChange={(e) => setShadowDiscipline(e.target.value)}
                   >
-                    {formFields.map((f) => (
+                    {timeFields.map((f) => (
                       <MenuItem key={f} value={f} sx={{ textTransform: "capitalize" }}>{f}</MenuItem>
                     ))}
                   </Select>

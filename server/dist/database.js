@@ -147,8 +147,8 @@ if (seedRaceTypes.count === 0) {
     insertType.run("Timed Cycling", JSON.stringify([]), "distance");
     insertType.run("Laps", JSON.stringify([]), "laps");
     // ATHX is decided on a points total (lowest ranks first) across three workouts with
-    // different units (kg, m, time), so it has no time-based discipline splits.
-    insertType.run("ATHX", JSON.stringify([]), "points");
+    // different units: Strength (kg lifted), Endurance (m) and MetCon X (time).
+    insertType.run("ATHX", JSON.stringify(["strength:kg", "endurance:m", "metcon_x"]), "points");
 }
 exports.default = db;
 //# sourceMappingURL=database.js.map

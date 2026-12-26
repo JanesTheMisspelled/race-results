@@ -49,7 +49,7 @@ npm run build
 - **Race Types** — Define race types with custom discipline fields (e.g. swim, cycle, run for triathlon)
 - **Result Types** — Time-based (how long it took), distance-based (how far you went in a fixed time), laps-based (how many laps you completed), or points-based (a competition points total; lower is better)
 - **Races** — Named events with a type and location, reusable across years
-- **Results** — Per-year results with discipline splits, arbitrary additional info (weather, etc.), and notes
+- **Results** — Per-year results with discipline splits (times by default, or any unit such as kg or m), arbitrary additional info (weather, etc.), and notes
 - **Dashboard** — Overview of all races and recent results
 - **Race History** — Line chart showing progress over years, with a full results table
 - **Photos** — Upload images per result (stored in SQLite); thumbnails shown on race history with a lightbox viewer
@@ -138,7 +138,7 @@ race-results/
 |--------|------|-------------|
 | id | INTEGER PK | Auto-increment |
 | name | TEXT | Unique name |
-| discipline_fields | TEXT (JSON) | Array of field names, e.g. `["swim","cycle","run"]` |
+| discipline_fields | TEXT (JSON) | Array of splits, e.g. `["swim","cycle","run","strength:kg","endurance:m"]`. A bare name is a time split; `name:unit` is a plain number in that unit |
 | result_type | TEXT | `"time"`, `"distance"`, `"laps"`, or `"points"` |
 
 ### races
@@ -159,7 +159,7 @@ race-results/
 | distance | REAL | Distance in km (for distance-based races) |
 | laps | INTEGER | Number of laps completed (for laps-based races) |
 | points | REAL | Points total (for points-based races) |
-| discipline_data | TEXT (JSON) | Key-value splits, e.g. `{"swim": 1800, "cycle": 3600}` |
+| discipline_data | TEXT (JSON) | Key-value splits keyed by field name: seconds for time splits, the plain number for other units |
 | additional_info | TEXT (JSON) | Arbitrary key-value pairs, e.g. `{"Weather": "Sunny"}` |
 | notes | TEXT | Free-text notes |
 | created_at | TEXT | Timestamp |
@@ -204,4 +204,4 @@ The database is seeded with default race types on first run:
 | Timed Run | — | Distance |
 | Timed Cycling | — | Distance |
 | Backyard Ultra | — | Laps |
-| ATHX | — | Points |
+| ATHX | strength:kg, endurance:m, metcon_x | Points |

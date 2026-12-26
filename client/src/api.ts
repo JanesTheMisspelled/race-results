@@ -84,3 +84,24 @@ export function formatResult(result: RaceResult): string {
   }
   return formatTime(result.total_time);
 }
+
+// Discipline splits: a field is stored as `name` (a time split, the default) or
+// `name:unit` (e.g. `strength:kg`, `endurance:m`). discipline_data holds seconds for
+// time splits and the plain number in that unit for everything else.
+export const SPLIT_UNITS = ["time", "kg", "m", "km"];
+
+export function parseSplitField(field: string): { name: string; unit: string } {
+  const i = field.indexOf(":");
+  return i === -1 ? { name: field, unit: "time" } : { name: field.slice(0, i), unit: field.slice(i + 1) };
+}
+
+export function splitLabel(field: string): string {
+  const { name, unit } = parseSplitField(field);
+  const title = name.charAt(0).toUpperCase() + name.slice(1);
+  return unit === "time" ? title : `${title} (${unit})`;
+}
+
+export function formatSplit(field: string, value: number): string {
+  const { unit } = parseSplitField(field);
+  return unit === "time" ? formatTime(value) : `${value} ${unit}`;
+}

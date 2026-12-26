@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Box, Typography, Grid, List, ListItem, ListItemButton, Chip, Tooltip, Pagination } from "@mui/material";
 import { ReportProblem } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
-import { getRaces, getRaceTypes, getResults, formatResult, getAllRaceTypeShadows } from "../api";
+import { getRaces, getRaceTypes, getResults, formatResult, getAllRaceTypeShadows, splitLabel, parseSplitField } from "../api";
 import type { Race, RaceResult, RaceType, RaceTypeShadow } from "../types";
 
 export default function Dashboard() {
@@ -45,7 +45,7 @@ export default function Dashboard() {
   raceTypes.forEach((t) => sourceFieldsByType.set(t.id, t.discipline_fields));
   for (const s of shadows) {
     const sourceFields = sourceFieldsByType.get(s.source_race_type_id);
-    if (!sourceFields || !sourceFields.includes(s.discipline_field)) continue;
+    if (!sourceFields || !sourceFields.includes(s.discipline_field) || parseSplitField(s.discipline_field).unit !== "time") continue;
     for (const r of results) {
       if (r.race_type_id !== s.source_race_type_id) continue;
       const val = Number(r.discipline_data?.[s.discipline_field]);
@@ -132,7 +132,7 @@ export default function Dashboard() {
                           variant="outlined"
                         />
                         {t.discipline_fields.map((f) => (
-                          <Chip key={f} label={f} size="small" sx={{ textTransform: "capitalize" }} />
+                          <Chip key={f} label={splitLabel(f)} size="small" />
                         ))}
                       </Box>
                     </Box>

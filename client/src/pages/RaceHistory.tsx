@@ -22,7 +22,7 @@ import {
 } from "@mui/material";
 import { Add, Edit, Delete, ArrowBack, ChevronLeft, ChevronRight, ReportProblem } from "@mui/icons-material";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { getRace, getRaceResults, deleteResult, formatTime, formatResult, getResultImages, imageUrl } from "../api";
+import { getRace, getRaceResults, deleteResult, formatTime, formatResult, splitLabel, formatSplit, getResultImages, imageUrl } from "../api";
 import type { Race, RaceResult, RaceImage } from "../types";
 
 export default function RaceHistory() {
@@ -183,7 +183,7 @@ export default function RaceHistory() {
                 <TableCell>Year</TableCell>
                 <TableCell>{isPointsType ? "Points" : isLapsType ? "Laps" : isDistanceType ? "Distance (km)" : "Total Time"}</TableCell>
                 {race.discipline_fields && race.discipline_fields.length > 0 &&
-                  race.discipline_fields.map((f) => <TableCell key={f} sx={{ textTransform: "capitalize" }}>{f}</TableCell>)}
+                  race.discipline_fields.map((f) => <TableCell key={f}>{splitLabel(f)}</TableCell>)}
                 <TableCell>Notes</TableCell>
                 <TableCell>Extra Info</TableCell>
                 <TableCell>Photos</TableCell>
@@ -210,7 +210,7 @@ export default function RaceHistory() {
                   {r.discipline_fields &&
                     r.discipline_fields.map((f) => (
                       <TableCell key={f}>
-                        {r.discipline_data[f] !== undefined ? formatTime(r.discipline_data[f]) : "-"}
+                        {r.discipline_data[f] !== undefined ? formatSplit(f, r.discipline_data[f]) : "-"}
                       </TableCell>
                     ))}
                   <TableCell sx={{ maxWidth: 200 }}>{r.notes || "-"}</TableCell>

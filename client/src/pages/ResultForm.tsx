@@ -28,6 +28,8 @@ import {
   getRaceTypes,
   formatTime,
   parseTime,
+  splitLabel,
+  parseSplitField,
   getResultImages,
   addResultImage,
   updateImage,
@@ -75,7 +77,9 @@ export default function ResultForm() {
         setLaps(result.laps ? String(result.laps) : "");
         setPoints(result.points ? String(result.points) : "");
         setDisciplineData(
-          Object.fromEntries(Object.entries(result.discipline_data).map(([k, v]) => [k, formatTime(v)]))
+          Object.fromEntries(
+            Object.entries(result.discipline_data).map(([k, v]) => [k, parseSplitField(k).unit === "time" ? formatTime(v) : String(v)])
+          )
         );
         setAdditionalInfo(result.additional_info);
         setNotes(result.notes);
@@ -124,7 +128,8 @@ export default function ResultForm() {
     const parsedDiscipline: Record<string, number> = {};
     for (const field of disciplineFields) {
       const val = disciplineData[field];
-      if (val) parsedDiscipline[field] = parseTime(val);
+      if (!val) continue;
+      parsedDiscipline[field] = parseSplitField(field).unit === "time" ? parseTime(val) : parseFloat(val);
     }
 
     const data = {
@@ -341,13 +346,24 @@ export default function ResultForm() {
               <Grid container spacing={2}>
                 {disciplineFields.map((field) => (
                   <Grid size={{ xs: 12, sm: 6 }} key={field}>
-                    <TextField
-                      label={`${field.charAt(0).toUpperCase() + field.slice(1)} Time (HH:MM:SS or MM:SS)`}
-                      value={disciplineData[field] || ""}
-                      onChange={(e) => setDisciplineData({ ...disciplineData, [field]: e.target.value })}
-                      fullWidth
-                      placeholder="0:30:00"
-                    />
+                    {parseSplitField(field).unit === "time" ? (
+                      <TextField
+                        label={`${splitLabel(field)} Time (HH:MM:SS or MM:SS)`}
+                        value={disciplineData[field] || ""}
+                        onChange={(e) => setDisciplineData({ ...disciplineData, [field]: e.target.value })}
+                        fullWidth
+                        placeholder="0:30:00"
+                      />
+                    ) : (
+                      <TextField
+                        label={splitLabel(field)}
+                        type="number"
+                        value={disciplineData[field] || ""}
+                        onChange={(e) => setDisciplineData({ ...disciplineData, [field]: e.target.value })}
+                        fullWidth
+                        slotProps={{ htmlInput: { step: "any" } }}
+                      />
+                    )}
                   </Grid>
                 ))}
               </Grid>

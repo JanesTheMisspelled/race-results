@@ -6,6 +6,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const database_1 = __importDefault(require("../database"));
 const router = (0, express_1.Router)();
+// A discipline field is stored as `name` (a time split) or `name:unit`; only time
+// splits can be shadowed, since the split becomes the target result's time.
+function splitUnit(field) {
+    const i = field.indexOf(":");
+    return i === -1 ? "time" : field.slice(i + 1);
+}
 router.get("/", (_req, res) => {
     const types = database_1.default.prepare("SELECT * FROM race_types ORDER BY name").all();
     res.json(types.map((t) => ({
@@ -74,7 +80,7 @@ function buildShadowResults(targetTypeId) {
     const rows = [];
     for (const s of shadows) {
         const sourceFields = JSON.parse(s.source_discipline_fields);
-        if (!sourceFields.includes(s.discipline_field))
+        if (!sourceFields.includes(s.discipline_field) || splitUnit(s.discipline_field) !== "time")
             continue;
         const parents = database_1.default
             .prepare(`SELECT rr.*, r.name as race_name, r.location
@@ -190,6 +196,9 @@ router.post("/:id/shadows", (req, res) => {
     const fields = JSON.parse(src.discipline_fields);
     if (!fields.includes(discipline_field)) {
         return res.status(400).json({ error: "Discipline field does not exist on this race type" });
+    }
+    if (splitUnit(discipline_field) !== "time") {
+        return res.status(400).json({ error: "Only time splits can be shadowed" });
     }
     const tgt = database_1.default.prepare("SELECT * FROM race_types WHERE id = ?").get(targetId);
     if (!tgt)
